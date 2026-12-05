@@ -103,15 +103,44 @@
     <LinearLayout android:id="@+id/strip" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_gravity="bottom"
         android:background="@drawable/overlay_bg" android:orientation="vertical"
-        android:paddingTop="80dp" android:paddingBottom="24dp" android:visibility="gone">
-        <TextView android:id="@+id/strip_title" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingStart="56dp" android:paddingEnd="56dp"
-            android:textColor="@color/text" android:textSize="22sp" android:textStyle="bold"
-            android:maxLines="1" android:ellipsize="end"/>
-        <TextView android:id="@+id/strip_next" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingStart="56dp" android:paddingEnd="56dp"
-            android:layout_marginBottom="6dp" android:textColor="@color/text_dim" android:textSize="17sp"
-            android:maxLines="1" android:ellipsize="end"/>
+        android:paddingTop="48dp" android:paddingBottom="24dp" android:visibility="gone">
+        <!-- Preview of the focused channel: programme picture + details -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:paddingStart="56dp" android:paddingEnd="56dp"
+            android:layout_marginBottom="4dp">
+            <FrameLayout android:layout_width="256dp" android:layout_height="144dp"
+                android:background="@color/card" android:layout_marginEnd="28dp">
+                <ImageView android:id="@+id/strip_logo" android:layout_width="96dp"
+                    android:layout_height="64dp" android:layout_gravity="center"
+                    android:scaleType="fitCenter" android:alpha="0.5"/>
+                <ImageView android:id="@+id/strip_poster" android:layout_width="match_parent"
+                    android:layout_height="match_parent" android:scaleType="centerCrop"/>
+                <ProgressBar android:id="@+id/strip_progress"
+                    style="@android:style/Widget.ProgressBar.Horizontal"
+                    android:layout_width="match_parent" android:layout_height="4dp"
+                    android:layout_gravity="bottom" android:progressTint="@color/accent"
+                    android:progressBackgroundTint="#80000000"/>
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_gravity="center_vertical">
+                <TextView android:id="@+id/strip_channel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/text_dim"
+                    android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text" android:textSize="24sp" android:textStyle="bold"
+                    android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_desc" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                    android:textColor="@color/text_dim" android:textSize="15sp"
+                    android:maxLines="2" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_next" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:textColor="@color/text_dim" android:textSize="16sp"
+                    android:maxLines="1" android:ellipsize="end"/>
+            </LinearLayout>
+        </LinearLayout>
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/strip_list"
             android:layout_width="match_parent" android:layout_height="210dp"
             android:clipToPadding="false" android:clipChildren="false"

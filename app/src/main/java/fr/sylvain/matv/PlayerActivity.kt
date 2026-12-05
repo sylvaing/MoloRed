@@ -80,6 +80,12 @@ class PlayerActivity : Activity() {
     private lateinit var stripList: RecyclerView
     private lateinit var stripTitle: TextView
     private lateinit var stripNext: TextView
+    private lateinit var stripChannel: TextView
+    private lateinit var stripDesc: TextView
+    private lateinit var stripPoster: ImageView
+    private lateinit var stripLogo: ImageView
+    private lateinit var stripProgress: ProgressBar
+    private var posterRequest: Runnable? = null
     private lateinit var stripAdapter: ChannelCardAdapter
     private val hideStrip = Runnable { closeStrip() }
 
@@ -149,6 +155,11 @@ class PlayerActivity : Activity() {
         stripList = findViewById(R.id.strip_list)
         stripTitle = findViewById(R.id.strip_title)
         stripNext = findViewById(R.id.strip_next)
+        stripChannel = findViewById(R.id.strip_channel)
+        stripDesc = findViewById(R.id.strip_desc)
+        stripPoster = findViewById(R.id.strip_poster)
+        stripLogo = findViewById(R.id.strip_logo)
+        stripProgress = findViewById(R.id.strip_progress)
         stripAdapter = ChannelCardAdapter(
             scope,
             fixedWidthPx = (230 * resources.displayMetrics.density).toInt(),
@@ -725,6 +736,7 @@ class PlayerActivity : Activity() {
 
     private fun closeStrip() {
         ui.removeCallbacks(hideStrip)
+        posterRequest?.let { ui.removeCallbacks(it) }
         strip.visibility = View.GONE
         playerView.requestFocus()
     }
@@ -737,10 +749,27 @@ class PlayerActivity : Activity() {
     private fun showStripInfo(i: Int) {
         val ch = Repo.channels[i]
         val (now, next) = Repo.nowNext(ch)
-        stripTitle.text = if (now != null)
-            "${ch.number}  ${ch.name}  ·  ${Repo.time(now.start)} – ${Repo.time(now.end)}  ${now.title}"
+        stripChannel.text = if (now != null)
+            listOfNotNull("${ch.number}  ${ch.name}", "${Repo.time(now.start)} – ${Repo.time(now.end)}", now.genre)
+                .joinToString("  ·  ")
         else "${ch.number}  ${ch.name}"
+        stripTitle.text = now?.title ?: ch.name
+        stripDesc.text = listOfNotNull(now?.subTitle, now?.description).joinToString(" — ")
+        stripDesc.visibility = if (stripDesc.text.isEmpty()) View.GONE else View.VISIBLE
         stripNext.text = next?.let { getString(R.string.next, Repo.time(it.start), it.title) } ?: ""
+        if (now != null) {
+            val pct = (System.currentTimeMillis() - now.start) * 100 / (now.end - now.start).coerceAtLeast(1)
+            stripProgress.progress = pct.toInt().coerceIn(0, 100)
+            stripProgress.visibility = View.VISIBLE
+        } else stripProgress.visibility = View.INVISIBLE
+        // Channel logo as placeholder; the picture is fetched once focus settles so that
+        // scrolling fast through the strip does not fire one download per channel.
+        Logos.load(scope, ch.logo, stripLogo)
+        posterRequest?.let { ui.removeCallbacks(it) }
+        stripPoster.tag = null
+        stripPoster.setImageDrawable(null)
+        val url = now?.image ?: return
+        posterRequest = Runnable { Posters.load(scope, url, stripPoster) }.also { ui.postDelayed(it, 200) }
     }
 
     // ------------------------------------------------------------------ keys

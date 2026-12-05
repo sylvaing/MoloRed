@@ -28,7 +28,9 @@ Widevine-protected content cannot be captured.*
 - Full-screen player:
   - Left/Right or CH+/CH- to zap, digits to type a channel number
   - Down: channel strip (same tiles as the home grid: logo, current programme,
-    progress), browse with Left/Right, OK to watch, Up/Back to close
+    progress), browse with Left/Right, OK to watch, Up/Back to close. Above the
+    tiles, a preview of the focused channel: picture of the programme on air
+    (from the EPG), time slot, genre, synopsis and what's next
   - Up or OK: control panel — channel logo/number/name, programme now/next, and
     the time-shift bar (focused): Left/Right move the cursor (applied when you
     stop), OK = pause/play, Up = "Revenir au direct" button (OK to go live),
