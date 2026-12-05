@@ -94,7 +94,7 @@ watching. Not implemented: on 2026-11-15 none of the ~450 services of
 Each programme also has `subTitle`, `description`, `longSynopsis` and
 `images[] {url, type: landscape|portrait, withTitle}`: landscape pictures are
 1920x1080 JPEGs (~200 kB) on `static-cdn.tv.sfr.net`, also served over HTTPS
-(nearly every programme has one; the app decodes them at 1/4 for the strip preview).
+(nearly every programme has one; the app decodes them at 1/4 for the channel strip tiles).
 
 ## 7. Replay catalogue (explored 2026-11-26, not implemented)
 

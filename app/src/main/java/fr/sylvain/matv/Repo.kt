@@ -157,10 +157,10 @@ object Repo {
 
 /**
  * Programme pictures: the CDN serves 1920x1080 JPEGs (~200 kB), decoded at 1/4
- * (480x270) to keep memory low. Small byte-sized cache for back-and-forth browsing.
+ * (480x270) to keep memory low. Byte-sized cache (~45 pictures) for back-and-forth browsing.
  */
 object Posters {
-    private val cache = object : LruCache<String, Bitmap>(16 * 1024 * 1024) {
+    private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
     }
 
