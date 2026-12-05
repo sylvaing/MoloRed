@@ -1,0 +1,7 @@
+<!-- Focus frame drawn above the tile content (the programme picture would hide it). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape><corners android:radius="12dp"/><stroke android:width="3dp" android:color="@color/text"/></shape>
+    </item>
+    <item><shape><solid android:color="#00000000"/></shape></item>
+</selector>

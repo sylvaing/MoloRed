@@ -91,6 +91,10 @@ watching. Not implemented: on 2026-11-15 none of the ~450 services of
 `https://static-cdn.tv.sfr.net/data/epg/gen8/guide_web_YYYYMMDD.json`
 → `{"epg": {"<epgId>": [{title, genre, startDate, endDate (ms), images[]…}]}}`
 (~10 MB per day).
+Each programme also has `subTitle`, `description`, `longSynopsis` and
+`images[] {url, type: landscape|portrait, withTitle}`: landscape pictures are
+1920x1080 JPEGs (~200 kB) on `static-cdn.tv.sfr.net`, also served over HTTPS
+(nearly every programme has one; the app decodes them at 1/4 for the channel strip tiles).
 
 ## 7. Replay catalogue (explored 2026-11-26, not implemented)
 

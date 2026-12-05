@@ -103,17 +103,33 @@
     <LinearLayout android:id="@+id/strip" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:layout_gravity="bottom"
         android:background="@drawable/overlay_bg" android:orientation="vertical"
-        android:paddingTop="80dp" android:paddingBottom="24dp" android:visibility="gone">
-        <TextView android:id="@+id/strip_title" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingStart="56dp" android:paddingEnd="56dp"
-            android:textColor="@color/text" android:textSize="22sp" android:textStyle="bold"
-            android:maxLines="1" android:ellipsize="end"/>
-        <TextView android:id="@+id/strip_next" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:paddingStart="56dp" android:paddingEnd="56dp"
-            android:layout_marginBottom="6dp" android:textColor="@color/text_dim" android:textSize="17sp"
-            android:maxLines="1" android:ellipsize="end"/>
+        android:paddingTop="48dp" android:paddingBottom="24dp" android:visibility="gone">
+        <!-- Details of the focused channel's programme (its picture is in the tile) -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:paddingStart="56dp" android:paddingEnd="56dp"
+            android:layout_marginBottom="4dp">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_gravity="center_vertical">
+                <TextView android:id="@+id/strip_channel" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/text_dim"
+                    android:textSize="16sp" android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_title" android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text" android:textSize="24sp" android:textStyle="bold"
+                    android:maxLines="1" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_desc" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                    android:textColor="@color/text_dim" android:textSize="15sp"
+                    android:maxLines="2" android:ellipsize="end"/>
+                <TextView android:id="@+id/strip_next" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:textColor="@color/text_dim" android:textSize="16sp"
+                    android:maxLines="1" android:ellipsize="end"/>
+            </LinearLayout>
+        </LinearLayout>
         <androidx.recyclerview.widget.RecyclerView android:id="@+id/strip_list"
-            android:layout_width="match_parent" android:layout_height="210dp"
+            android:layout_width="match_parent" android:layout_height="230dp"
             android:clipToPadding="false" android:clipChildren="false"
             android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingTop="12dp"/>
     </LinearLayout>

@@ -80,6 +80,8 @@ class PlayerActivity : Activity() {
     private lateinit var stripList: RecyclerView
     private lateinit var stripTitle: TextView
     private lateinit var stripNext: TextView
+    private lateinit var stripChannel: TextView
+    private lateinit var stripDesc: TextView
     private lateinit var stripAdapter: ChannelCardAdapter
     private val hideStrip = Runnable { closeStrip() }
 
@@ -149,11 +151,14 @@ class PlayerActivity : Activity() {
         stripList = findViewById(R.id.strip_list)
         stripTitle = findViewById(R.id.strip_title)
         stripNext = findViewById(R.id.strip_next)
+        stripChannel = findViewById(R.id.strip_channel)
+        stripDesc = findViewById(R.id.strip_desc)
         stripAdapter = ChannelCardAdapter(
             scope,
             fixedWidthPx = (230 * resources.displayMetrics.density).toInt(),
             onClick = { i -> closeStrip(); if (i != index) play(i) },
             onFocus = { i -> showStripInfo(i) },
+            posters = true,
         )
         stripList.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         stripList.adapter = stripAdapter
@@ -737,9 +742,13 @@ class PlayerActivity : Activity() {
     private fun showStripInfo(i: Int) {
         val ch = Repo.channels[i]
         val (now, next) = Repo.nowNext(ch)
-        stripTitle.text = if (now != null)
-            "${ch.number}  ${ch.name}  ·  ${Repo.time(now.start)} – ${Repo.time(now.end)}  ${now.title}"
+        stripChannel.text = if (now != null)
+            listOfNotNull("${ch.number}  ${ch.name}", "${Repo.time(now.start)} – ${Repo.time(now.end)}", now.genre)
+                .joinToString("  ·  ")
         else "${ch.number}  ${ch.name}"
+        stripTitle.text = now?.title ?: ch.name
+        stripDesc.text = listOfNotNull(now?.subTitle, now?.description).joinToString(" — ")
+        stripDesc.visibility = if (stripDesc.text.isEmpty()) View.GONE else View.VISIBLE
         stripNext.text = next?.let { getString(R.string.next, Repo.time(it.start), it.title) } ?: ""
     }
 
