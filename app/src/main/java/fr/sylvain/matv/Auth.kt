@@ -11,11 +11,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.IOException
 import kotlin.coroutines.resume
 
 /** Outcome of a background login attempt on the SFR CAS page. */
@@ -24,6 +26,9 @@ sealed class LoginResult {
     data class Rejected(val message: String) : LoginResult()   // wrong credentials, captcha…
     object Failed : LoginResult()                               // timeout / network
 }
+
+/** SFR's login could not be reached (no network yet, timeout): retry later, do not ask for credentials. */
+class AuthUnavailableException : IOException("SFR login unreachable")
 
 /**
  * Holds the short-lived SFR "castoken" (the `tu` claim of the CAS OIDC access token).
@@ -35,6 +40,8 @@ object Auth {
     private const val PREFS = "auth"
     private const val DEFAULT_TTL_S = 12 * 60L
     private const val TAG = "MaTV"
+    private const val ATTEMPTS = 3
+    private const val RETRY_DELAY_MS = 2_000L
     private val mutex = Mutex()
 
     fun saveToken(ctx: Context, token: String, expiresInS: Long?) {
@@ -64,13 +71,26 @@ object Auth {
         CookieManager.getInstance().flush()
     }
 
-    /** Valid token: cached, else silent refresh, else automatic login with saved credentials; null = ask the user. */
+    /**
+     * Valid token: cached, else silent refresh, else automatic login with saved credentials.
+     * Returns null only when SFR wants the user to log in again (session expired without saved
+     * credentials, or credentials refused). Throws [AuthUnavailableException] when SFR could not
+     * be reached, e.g. the device just woke up and has no network yet.
+     */
     suspend fun validToken(ctx: Context): String? = mutex.withLock {
         cachedToken(ctx)?.let { return it }
         val app = ctx.applicationContext
-        val r = webLogin(app, CredStore.load(app))
-        Log.i(TAG, "background auth: ${r.javaClass.simpleName}")
-        (r as? LoginResult.Ok)?.token
+        repeat(ATTEMPTS) { i ->
+            when (val r = webLogin(app, CredStore.load(app))) {
+                is LoginResult.Ok -> { Log.i(TAG, "background auth: Ok"); return r.token }
+                is LoginResult.Rejected -> { Log.w(TAG, "background auth: Rejected (${r.message})"); return null }
+                LoginResult.Failed -> {
+                    Log.w(TAG, "background auth: Failed (try ${i + 1}/$ATTEMPTS)")
+                    if (i < ATTEMPTS - 1) delay(RETRY_DELAY_MS)
+                }
+            }
+        }
+        throw AuthUnavailableException()
     }
 
     /** Login from the app's own form: saves the credentials only if SFR accepts them. */
@@ -155,6 +175,14 @@ object Auth {
 
                     override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
                         checkRedirect(url)
+                    }
+
+                    // No network / DNS failure: fail fast instead of waiting for the timeout.
+                    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                        if (request.isForMainFrame && !checkRedirect(request.url.toString())) {
+                            Log.w(TAG, "login page error: ${error.errorCode} ${error.description}")
+                            finish(LoginResult.Failed)
+                        }
                     }
 
                     override fun onPageFinished(view: WebView, url: String) {

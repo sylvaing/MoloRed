@@ -3,6 +3,7 @@
     <string name="loading">Chargement des chaînes…</string>
     <string name="login_needed">Connexion à votre compte RED / SFR…</string>
     <string name="load_error">Impossible de charger les chaînes : %1$s\nAppuyez sur ☰ pour réessayer.</string>
+    <string name="net_retry">Connexion à SFR impossible (réseau ?), nouvelle tentative…</string>
     <string name="retrying">Erreur de lecture (%1$s), nouvel essai…</string>
     <string name="play_error">Lecture impossible (%1$s)</string>
     <string name="next">Ensuite %1$s  %2$s</string>

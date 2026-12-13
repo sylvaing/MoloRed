@@ -171,9 +171,13 @@ class PlayerActivity : Activity() {
         scope.launch {
             while (isActive) {
                 delay(4 * 60_000)
-                Auth.validToken(this@PlayerActivity)?.let { t ->
-                    val cd = withContext(Dispatchers.IO) { SfrApi.licenseCustomData(this@PlayerActivity, t, licenseType()) }
-                    drmCallback?.setKeyRequestProperty("customdata", cd)
+                try {
+                    Auth.validToken(this@PlayerActivity)?.let { t ->
+                        val cd = withContext(Dispatchers.IO) { SfrApi.licenseCustomData(this@PlayerActivity, t, licenseType()) }
+                        drmCallback?.setKeyRequestProperty("customdata", cd)
+                    }
+                } catch (e: AuthUnavailableException) {
+                    // Network down: the next tick or the next load() will retry.
                 }
                 Repo.refreshEpgIfNeeded()
             }
@@ -256,7 +260,14 @@ class PlayerActivity : Activity() {
         playJob?.cancel()
         playJob = scope.launch {
             delay(debounceMs)
-            val token = Auth.validToken(this@PlayerActivity)
+            val token = try {
+                Auth.validToken(this@PlayerActivity)
+            } catch (e: AuthUnavailableException) {
+                // No network yet (device waking up…): keep trying, never ask for the password.
+                load(startMs, seekWall, NET_RETRY_MS)
+                showMessage(getString(R.string.net_retry))
+                return@launch
+            }
             if (token == null) {
                 // Session lost and automatic login impossible: login screen, replay on return (onStart).
                 startActivity(android.content.Intent(this@PlayerActivity, LoginActivity::class.java))
@@ -819,6 +830,7 @@ class PlayerActivity : Activity() {
 
     companion object {
         const val EXTRA_INDEX = "index"
+        private const val NET_RETRY_MS = 5_000L
 
         /** Every player created by the app, so that none can survive its screen. */
         private val activePlayers = mutableSetOf<ExoPlayer>()
