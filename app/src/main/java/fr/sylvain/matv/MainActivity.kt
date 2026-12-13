@@ -11,8 +11,10 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Channel grid. Opens straight into the last watched channel when the app starts. */
@@ -22,6 +24,7 @@ class MainActivity : Activity() {
     private lateinit var status: TextView
     private val adapter = ChannelCardAdapter(scope, onClick = { openChannel(it) })
     private var autoStart = true
+    private var loadJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +66,8 @@ class MainActivity : Activity() {
     private fun load() {
         status.text = getString(R.string.loading)
         status.visibility = View.VISIBLE
-        scope.launch {
+        loadJob?.cancel()
+        loadJob = scope.launch {
             try {
                 val token = Auth.validToken(this@MainActivity) ?: return@launch startLogin()
                 try {
@@ -84,6 +88,14 @@ class MainActivity : Activity() {
                 }
                 Repo.refreshEpgIfNeeded()
                 adapter.notifyDataSetChanged()
+            } catch (e: AuthUnavailableException) {
+                // No network yet (device waking up…): keep trying, never ask for the password.
+                status.text = getString(R.string.net_retry)
+                status.visibility = View.VISIBLE
+                delay(NET_RETRY_MS)
+                load()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 status.text = getString(R.string.load_error, e.message ?: e.javaClass.simpleName)
                 status.visibility = View.VISIBLE
@@ -116,5 +128,8 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
-    companion object { private const val REQ_LOGIN = 1 }
+    companion object {
+        private const val REQ_LOGIN = 1
+        private const val NET_RETRY_MS = 5_000L
+    }
 }
